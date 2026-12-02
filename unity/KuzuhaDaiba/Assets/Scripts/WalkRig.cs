@@ -90,7 +90,12 @@ public class WalkRig : MonoBehaviour
         {
             // Origin の Y を地面に合わせる(VRは床=地面。デスクトップは目の高さを別途与える)
             var p = transform.position; p.y = hit.point.y; transform.position = p;
-            if (!vr) head.localPosition = new Vector3(head.localPosition.x, eyeHeight, head.localPosition.z);
+            if (!vr)
+            {
+                // 目の高さ: 親(Camera Offset など)の高さに、よらないよう、世界座標で、地面から eyeHeight の高さにする
+                var hp = head.position;
+                head.position = new Vector3(hp.x, p.y + eyeHeight, hp.z);
+            }
         }
     }
 }

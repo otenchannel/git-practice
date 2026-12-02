@@ -79,7 +79,7 @@ public class ExperimentController : MonoBehaviour
         if (walk != null) { walk.movementEnabled = false; walk.positionFilter = null; }
         if (guide != null) guide.visible = false;
         if (infoPanel != null) infoPanel.interactionEnabled = false;
-        Say("準備ができました。\n右のトリガーを引くと、\n体験を始めます。");
+        Say(XRSettings.isDeviceActive ? "準備ができました。\n右のトリガーを引くと、\n体験を始めます。" : "準備ができました。\nスペースキーを押すと、\n体験を始めます。");
     }
 
     void StartTrial()

@@ -47,6 +47,7 @@ public class ExperimentController : MonoBehaviour
     string lastLogPath = "";
     GameObject hudRoot;
     Text hudText;
+    Texture2D bgTex;
 
     void Awake()
     {
@@ -300,6 +301,19 @@ public class ExperimentController : MonoBehaviour
         string info = "[実験者用] 状態: " + state + "   参加者: " + id + "   条件: " + Short(c)
             + "\\n経過 " + elapsed.ToString("F0") + " 秒 / 進捗 " + progress.ToString("F0") + " / " + (route != null && route.Loaded ? route.Length.ToString("F0") : "-") + " m   クリック " + clicks
             + "\\n待機中: 1=A 2=B(試験用に、次の試行の条件を上書き) Space=開始    実行中: Esc=中止    終了後: Space=次へ" + (lastLogPath != "" ? "\\n記録: " + lastLogPath : "");
-        GUI.Label(new Rect(10f, 10f, 1100f, 120f), info.Replace("\\n", "\n"));
+        if (bgTex == null)
+        {
+            bgTex = new Texture2D(1, 1);
+            bgTex.SetPixel(0, 0, new Color(0f, 0f, 0f, 0.8f));
+            bgTex.Apply();
+        }
+        var st = new GUIStyle(GUI.skin.box);
+        st.alignment = TextAnchor.UpperLeft;
+        st.fontSize = 18;
+        st.wordWrap = true;
+        st.font = UiFont.Get();
+        st.normal.background = bgTex;
+        st.normal.textColor = Color.white;
+        GUI.Box(new Rect(10f, 10f, 1100f, 130f), info.Replace("\\n", "\n"), st);
     }
 }

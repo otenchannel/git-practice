@@ -35,12 +35,30 @@ public static class KuzuhaDrawingOverlaySetup
         {
             go = new GameObject("DesignDrawingOverlay");
             Undo.RegisterCreatedObjectUndo(go, "Add Design Drawing Overlay");
-            go.transform.position = new Vector3(0f, 20f, 0f);   // 番所(原点)の真上
             ov = go.AddComponent<DesignDrawingOverlay>();
+            ApplyRegistered(go);
         }
         ov.drawing = tex;
         EditorUtility.SetDirty(ov);
         Selection.activeGameObject = go;
-        Debug.Log("Kuzuha: 設計図の重ね合わせを置きました。Transform の Position(X=東, Z=北)・Rotation Y・Scale(X,Z)を動かして、モデルに合わせてください。実験用のアプリには入れないでください");
+        Debug.Log("Kuzuha: 設計図の重ね合わせを置きました(4つの目印から求めた暫定の位置・向き・縮尺。Transform で微調整できます)。実験用のアプリには入れないでください");
+    }
+
+    // 目印4点(番所・火薬庫・南虎口・箱番所)から求めた暫定の合わせ込み(2026-12-02、docs/archive-survey.md)
+    //  縮尺: 0.2868 m/px(既定0.2889の0.993倍)、回転: 図の北は、図の上から34.6度左(反時計回り)、位置: 番所の画像上の点が(東3.5m, 北-2.7m)
+    static void ApplyRegistered(GameObject go)
+    {
+        go.transform.position = new Vector3(3.5f, 20f, -2.7f);
+        go.transform.rotation = Quaternion.Euler(0f, 34.6f, 0f);
+        go.transform.localScale = new Vector3(0.993f, 1f, 0.993f);
+    }
+
+    [MenuItem("Kuzuha/Reset Design Drawing Overlay (registered values)")]
+    static void ResetToRegistered()
+    {
+        var ov = Object.FindFirstObjectByType<DesignDrawingOverlay>(FindObjectsInactive.Include);
+        if (ov == null) { Debug.LogWarning("Kuzuha: 先に Add Design Drawing Overlay を実行してください"); return; }
+        Undo.RecordObject(ov.transform, "Reset Design Drawing Overlay");
+        ApplyRegistered(ov.gameObject);
     }
 }

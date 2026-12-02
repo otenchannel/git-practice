@@ -10,6 +10,7 @@ public class ModelSwitcher : MonoBehaviour
     public GameObject evidenceModel;
     public GameObject naturalModel;
     public bool startWithEvidence = true;
+    public bool allowManualSwitch = true;   // 実験では、参加者が切り替えられないように、オフにする
 
     bool evidenceOn;
     bool prevButton;
@@ -25,7 +26,7 @@ public class ModelSwitcher : MonoBehaviour
         bool b = dev.isValid && dev.TryGetFeatureValue(XRUsages.primaryButton, out var v) && v;
         if (b && !prevButton) pressed = true;
         prevButton = b;
-        if (pressed) Set(!evidenceOn);
+        if (pressed && allowManualSwitch) Set(!evidenceOn);
     }
 
     public void Set(bool evidence)

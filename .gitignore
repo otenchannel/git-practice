@@ -25,3 +25,6 @@ unity/KuzuhaDaiba/*.sln
 unity/KuzuhaDaiba/*.slnx
 unity/KuzuhaDaiba/Assets/_Recovery/
 unity/KuzuhaDaiba/Assets/_Recovery.meta
+
+# 経路・割り当て(市の資料から起こしたモデルに由来)
+unity/KuzuhaDaiba/Assets/StreamingAssets/route.json*

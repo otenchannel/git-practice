@@ -19,9 +19,9 @@ public class EvidenceDatabase : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        var path = Path.Combine(Application.streamingAssetsPath, "evidence.csv");
-        if (!File.Exists(path)) { Debug.LogError($"evidence.csv not found: {path}"); return; }
-        var lines = File.ReadAllLines(path);
+        var text = StreamingIO.ReadAllText("evidence.csv");
+        if (text == null) { Debug.LogError("evidence.csv not found (Assets/StreamingAssets/)"); return; }
+        var lines = text.Replace("\r", "").Split('\n');
         for (int i = 1; i < lines.Length; i++)
         {
             var c = lines[i].Split(',');

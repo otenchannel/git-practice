@@ -15,6 +15,8 @@ public class WalkRig : MonoBehaviour
     public float eyeHeight = 1.6f;    // デスクトップ時の目の高さ
     public float snapDegrees = 30f;
     public LayerMask groundMask = ~0;
+    public bool movementEnabled = true;                      // 実験で、開始前・終了後に、動けなくする
+    public System.Func<Vector3, Vector3> positionFilter;     // 移動後の位置を、直す関数(経路の外へ出さない)
 
     float yaw, pitch, snapCooldown;
 
@@ -29,6 +31,7 @@ public class WalkRig : MonoBehaviour
         if (head == null) return;
         Vector2 move = Vector2.zero; float speed = walkSpeed; float turn = 0f;
         bool vr = XRSettings.isDeviceActive;
+        bool canMove = movementEnabled;
 
         var k = Keyboard.current;
         if (k != null)
@@ -43,6 +46,7 @@ public class WalkRig : MonoBehaviour
         if (left.isValid && left.TryGetFeatureValue(XRUsages.primary2DAxis, out var a) && a.sqrMagnitude > 0.04f) move += a;
         var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
         if (right.isValid && right.TryGetFeatureValue(XRUsages.primary2DAxis, out var r)) turn = r.x;
+        if (!canMove) { move = Vector2.zero; turn = 0f; }
 
         if (!vr)
         {
@@ -63,7 +67,20 @@ public class WalkRig : MonoBehaviour
         var rgt = Vector3.ProjectOnPlane(head.right, Vector3.up).normalized;
         var delta = (fwd * move.y + rgt * move.x) * speed * Time.deltaTime;
         transform.position += new Vector3(delta.x, 0, delta.z);
+        if (positionFilter != null)
+        {
+            var q = positionFilter(transform.position);
+            transform.position = new Vector3(q.x, transform.position.y, q.z);
+        }
         SnapToGround(vr);
+    }
+
+    // 向きを、決める(デスクトップ用。VRでは、ExperimentController がリグを回す)
+    public void SetYaw(float y)
+    {
+        yaw = y; pitch = 0f;
+        transform.rotation = Quaternion.Euler(0f, y, 0f);
+        if (head != null) head.localRotation = Quaternion.identity;
     }
 
     void SnapToGround(bool vr)

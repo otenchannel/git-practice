@@ -24,20 +24,19 @@ public class ObjectLedger : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        var dir = Application.streamingAssetsPath;
-        var csv = Path.Combine(dir, "object-ledger.csv");
-        if (File.Exists(csv)) LoadCsv(File.ReadAllText(csv, Encoding.UTF8)); else Debug.LogWarning("object-ledger.csv がありません: " + csv);
-        var js = Path.Combine(dir, "features.json");
-        if (File.Exists(js))
+        var csv = StreamingIO.ReadAllText("object-ledger.csv");
+        if (csv != null) LoadCsv(csv); else Debug.LogWarning("object-ledger.csv がありません(Assets/StreamingAssets/)");
+        var js = StreamingIO.ReadAllText("features.json");
+        if (js != null)
         {
-            foreach (var f in JsonUtility.FromJson<FeatList>(File.ReadAllText(js, Encoding.UTF8)).features)
+            foreach (var f in JsonUtility.FromJson<FeatList>(js).features)
             {
                 var p = new Vector2[f.xz.Length / 2];
                 for (int i = 0; i < p.Length; i++) p[i] = new Vector2(f.xz[2 * i], f.xz[2 * i + 1]);
                 feats.Add((f.id, p, f.kind == "earthwork"));
             }
         }
-        else Debug.LogWarning("features.json がありません: " + js);
+        else Debug.LogWarning("features.json がありません(Assets/StreamingAssets/)");
     }
 
     void LoadCsv(string text)

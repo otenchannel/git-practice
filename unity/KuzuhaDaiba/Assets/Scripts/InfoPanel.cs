@@ -17,6 +17,8 @@ public class InfoPanel : MonoBehaviour
     public float maxDistance = 150f;
     public float panelDistance = 1.6f;
     public Vector2 panelSize = new Vector2(0.95f, 0.5f);
+    public bool interactionEnabled = true;                 // 実験の条件Aでは、オフ(クリックしても何も出ない)
+    public event System.Action<ObjectLedger.Row> Picked;   // クリックした物(何も無ければ null)。実験の記録用
 
     Text text; Image bar; Transform panel; LineRenderer laser;
     bool prevTrigger;
@@ -47,13 +49,18 @@ public class InfoPanel : MonoBehaviour
 
     static Font JapaneseFont()
     {
-        var f = Font.CreateDynamicFontFromOSFont(new[] { "Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", "Droid Sans Fallback", "Arial" }, 34);
-        return f != null ? f : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        return UiFont.Get();
     }
 
     void Update()
     {
         if (head == null || ObjectLedger.Instance == null) return;
+        if (!interactionEnabled)
+        {
+            Hide();
+            if (laser != null) laser.enabled = false;
+            return;
+        }
         var k = Keyboard.current;
         if (k != null && k.escapeKey.wasPressedThisFrame) Hide();
 
@@ -95,6 +102,7 @@ public class InfoPanel : MonoBehaviour
         {
             row = ObjectLedger.Instance.FindByObjectName(hit.collider.name) ?? ObjectLedger.Instance.FindByPosition(hit.point);
         }
+        if (Picked != null) Picked(row);
         if (row == null) Hide(); else Show(row);
     }
 

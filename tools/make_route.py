@@ -13,6 +13,7 @@ ap.add_argument('obj'); ap.add_argument('plan'); ap.add_argument('outdir')
 ap.add_argument('--start', default='7.4,-58.3'); ap.add_argument('--end', default='21.8,58.0')
 ap.add_argument('--via', default='15,0', help='途中で通る点(東,北)を;でつなぐ。既定は、番所のそば(京街道が番所の前を通る)')
 ap.add_argument('--res', type=float, default=0.5)
+ap.add_argument('--polyline', default='', help='手描きの経路(東,北を;でつなぐ)。指定すると、自動探索のかわりにこの折れ線を使い、歩ける範囲かだけ検査する')
 a = ap.parse_args()
 res = a.res
 # --- OBJ: 地形の範囲と、立体の足元 ---
@@ -66,9 +67,19 @@ H, W = walk.shape
 cost = 1.0 + 12.0 * np.exp(-np.clip(dist - clear, 0, None) / 1.2)
 stops = [a.start] + ([t for t in a.via.split(';') if t] if a.via else []) + [a.end]
 stops_px = [to_px(*[float(t) for t in st.split(',')]) for st in stops]
-for st, (x, y) in zip(stops, stops_px): assert walk[y, x], '歩けない点: ' + st
+for st, (x, y) in ([] if a.polyline else zip(stops, stops_px)): print('NG' if not walk[y, x] else 'ok', st)
 path = []
-for (x0, y0), (x1, y1) in zip(stops_px[:-1], stops_px[1:]):
+if a.polyline:
+    pl = [to_px(*[float(t) for t in q.split(',')]) for q in a.polyline.split(';') if q]
+    for (x0, y0), (x1, y1) in zip(pl[:-1], pl[1:]):
+        k = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for i in range(k + (0 if path or False else 1)):
+            path.append((x0 + (x1 - x0) * i / k, y0 + (y1 - y0) * i / k))
+    path.append(pl[-1])
+    bad = [(round(to_en(x, y)[0], 1), round(to_en(x, y)[1], 1)) for x, y in path if not walk[int(round(y)), int(round(x))]]
+    print('歩けない点(余白%.1f m未満): %d / %d' % (clear, len(bad), len(path)), bad[::6][:12])
+else:
+  for (x0, y0), (x1, y1) in zip(stops_px[:-1], stops_px[1:]):
     seg = astar(x0, y0, x1, y1); path += seg if not path else seg[1:]
 pts = np.array(path, np.float32)
 # 単純化(許容0.7 m)し、最大間隔を12 mにする
